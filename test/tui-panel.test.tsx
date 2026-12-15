@@ -82,6 +82,21 @@ describe("GithubPanel", () => {
     }
   })
 
+  test("renders long panel titles in full instead of scrolling them", async () => {
+    const title = "x".repeat(80)
+    const fake = fakeTui({
+      summary: async () =>
+        summaryResponse({ data: summaryData({ pulls: [pullView({ number: 7, title })], issues: [] }) }),
+    })
+    const app = await renderPanel(fake)
+    try {
+      const frame = await app.waitForFrame((value) => value.includes("GitHub"))
+      expect(frame).toContain(`#7 ${title}`)
+    } finally {
+      await app.dispose()
+    }
+  })
+
   test("navigates rows, filters by mine, and launches the selected item", async () => {
     const fake = fakeTui({
       summary: async () =>

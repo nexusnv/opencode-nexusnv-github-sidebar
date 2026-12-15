@@ -75,6 +75,7 @@ export function PullRow(props: {
   readonly marker: string
   readonly id?: string | undefined
   readonly selected?: boolean | undefined
+  readonly scrollTitle?: boolean
   readonly onActivate: () => void
 }) {
   const theme = props.context.theme
@@ -101,7 +102,11 @@ export function PullRow(props: {
           {props.marker}{" "}
         </text>
         <box flexGrow={1} flexShrink={1} minWidth={0}>
-          <Marquee text={`#${props.pull.number} ${props.pull.title}`} fg={theme.hue.accent[500]} />
+          <Marquee
+            text={`#${props.pull.number} ${props.pull.title}`}
+            fg={theme.hue.accent[500]}
+            scroll={props.scrollTitle ?? true}
+          />
         </box>
         <BrowserAction context={props.context} url={props.pull.url} mode={props.mode} label={props.glyphs.browser} />
       </box>
@@ -135,6 +140,7 @@ export function IssueRow(props: {
   readonly marker: string
   readonly id?: string | undefined
   readonly selected?: boolean | undefined
+  readonly scrollTitle?: boolean
   readonly onActivate: () => void
 }) {
   const theme = props.context.theme
@@ -150,7 +156,11 @@ export function IssueRow(props: {
           {props.marker}{" "}
         </text>
         <box flexGrow={1} flexShrink={1} minWidth={0}>
-          <Marquee text={`#${props.issue.number} ${props.issue.title}`} fg={theme.hue.accent[500]} />
+          <Marquee
+            text={`#${props.issue.number} ${props.issue.title}`}
+            fg={theme.hue.accent[500]}
+            scroll={props.scrollTitle ?? true}
+          />
         </box>
         <BrowserAction context={props.context} url={props.issue.url} mode={props.mode} label={props.glyphs.browser} />
       </box>
