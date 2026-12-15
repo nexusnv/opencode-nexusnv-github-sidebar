@@ -116,7 +116,9 @@ describe("row details", () => {
     const issue = issueView({ labels: ["a", "b", "c"], assignees: ["ME"], updatedAt: "2026-10-27T11:30:00Z" })
     expect(issueDetail(issue, "me", 1, now)).toBe("2c · a · +2 · assigned · 30m")
     expect(issueDetail(issueView({ updatedAt: "" }), "other", 0, now)).toBe("2c · @other")
-    expect(issueDetail(issueView({ labels: ["a", "b", "c"], updatedAt: "" }), "", 5, now)).toBe("2c · a · b · c · @other")
+    expect(issueDetail(issueView({ labels: ["a", "b", "c"], updatedAt: "" }), "", 5, now)).toBe(
+      "2c · a · b · c · @other",
+    )
   })
 })
 
