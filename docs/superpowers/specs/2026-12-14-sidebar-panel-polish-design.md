@@ -36,7 +36,7 @@ export function updatedLabel(epochMs: number, now: number = Date.now()): string
 - `timeAgo` rules, applied to `delta = Math.max(0, now - epochMs)`:
   - non-finite or negative `epochMs` → `""`
   - `delta < 45_000` → `"now"`
-  - `delta < 3_600_000` → `"${Math.floor(delta / 60_000)}m"`
+  - `delta < 3_600_000` → `"${Math.max(1, Math.floor(delta / 60_000))}m"` (clamped so 45–59s reads `1m`, never `0m`)
   - `delta < 86_400_000` → `"${Math.floor(delta / 3_600_000)}h"`
   - `delta < 2_592_000_000` (30 days) → `"${Math.floor(delta / 86_400_000)}d"`
   - otherwise → `">30d"`
