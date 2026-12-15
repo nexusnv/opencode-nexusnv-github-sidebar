@@ -10,9 +10,12 @@ import {
   linkedKey,
   moreCount,
   pullDetail,
+  relativeAge,
   rowMarker,
   sectionTitle,
   sessionTitle,
+  timeAgo,
+  updatedLabel,
 } from "../src/tui/format"
 import { issueView, pullView } from "./helpers/tui"
 
@@ -154,5 +157,36 @@ describe("labels", () => {
   test("names detached branches explicitly", () => {
     expect(branchLabel("main")).toBe("main")
     expect(branchLabel("  ")).toBe("detached")
+  })
+})
+
+describe("relative time", () => {
+  const now = Date.parse("2026-10-27T12:00:00Z")
+
+  test("formats compact ages at the boundaries", () => {
+    expect(timeAgo(now, now)).toBe("now")
+    expect(timeAgo(now - 44_000, now)).toBe("now")
+    expect(timeAgo(now - 45_000, now)).toBe("1m")
+    expect(timeAgo(now - 59 * 60_000, now)).toBe("59m")
+    expect(timeAgo(now - 60 * 60_000, now)).toBe("1h")
+    expect(timeAgo(now - 23 * 3_600_000, now)).toBe("23h")
+    expect(timeAgo(now - 24 * 3_600_000, now)).toBe("1d")
+    expect(timeAgo(now - 29 * 86_400_000, now)).toBe("29d")
+    expect(timeAgo(now - 30 * 86_400_000, now)).toBe(">30d")
+  })
+
+  test("is defensive about invalid and future input", () => {
+    expect(timeAgo(Number.NaN, now)).toBe("")
+    expect(timeAgo(-1, now)).toBe("")
+    expect(timeAgo(now + 60_000, now)).toBe("now")
+    expect(relativeAge("", now)).toBe("")
+    expect(relativeAge("not-a-date", now)).toBe("")
+    expect(relativeAge("2026-10-27T11:00:00Z", now)).toBe("1h")
+  })
+
+  test("builds a freshness label without a double 'ago'", () => {
+    expect(updatedLabel(now, now)).toBe("updated just now")
+    expect(updatedLabel(now - 6 * 60_000, now)).toBe("updated 6m ago")
+    expect(updatedLabel(Number.NaN, now)).toBe("")
   })
 })

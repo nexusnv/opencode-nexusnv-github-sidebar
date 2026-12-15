@@ -136,6 +136,28 @@ export function formatCount(value: number): string {
   return Math.trunc(value).toLocaleString("en-US")
 }
 
+/** Compact relative age for a timestamp already on the RPC wire. */
+export function timeAgo(epochMs: number, now: number = Date.now()): string {
+  if (!Number.isFinite(epochMs) || epochMs < 0) return ""
+  const delta = Math.max(0, now - epochMs)
+  if (delta < 45_000) return "now"
+  if (delta < 3_600_000) return `${Math.floor(delta / 60_000)}m`
+  if (delta < 86_400_000) return `${Math.floor(delta / 3_600_000)}h`
+  if (delta < 2_592_000_000) return `${Math.floor(delta / 86_400_000)}d`
+  return ">30d"
+}
+
+export function relativeAge(iso: string, now: number = Date.now()): string {
+  const parsed = Date.parse(iso)
+  return Number.isNaN(parsed) ? "" : timeAgo(parsed, now)
+}
+
+export function updatedLabel(epochMs: number, now: number = Date.now()): string {
+  const age = timeAgo(epochMs, now)
+  if (!age) return ""
+  return age === "now" ? "updated just now" : `updated ${age} ago`
+}
+
 export function moreCount(total: number, shown: number): number {
   if (!Number.isFinite(total) || !Number.isFinite(shown)) return 0
   return Math.max(0, Math.trunc(total) - Math.trunc(shown))
