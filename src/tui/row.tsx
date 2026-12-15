@@ -182,9 +182,21 @@ export function SectionHeader(props: {
   )
 }
 
-export function MoreRow(props: { readonly context: Context; readonly label: string }) {
+export function MoreRow(props: {
+  readonly context: Context
+  readonly label: string
+  readonly onActivate?: () => void
+}) {
   return (
-    <text fg={props.context.theme.text.faint} wrapMode="none" truncate>
+    <text
+      fg={props.context.theme.text.muted}
+      wrapMode="none"
+      truncate
+      onMouseUp={(event: MouseLike) => {
+        if (event.button !== 0 || !props.onActivate) return
+        props.onActivate()
+      }}
+    >
       {props.label}
     </text>
   )

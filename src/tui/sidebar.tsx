@@ -358,6 +358,7 @@ function PullRows(props: {
         <MoreRow
           context={props.context}
           label={`+ ${formatCount(moreCount(props.data.totals.pulls, props.data.pulls.length))} more`}
+          onActivate={() => openGithubPanel(props.context)}
         />
       </Show>
     </>
@@ -410,6 +411,7 @@ function IssueRows(props: {
         <MoreRow
           context={props.context}
           label={`+ ${formatCount(moreCount(props.data.totals.issues, props.data.issues.length))} more`}
+          onActivate={() => openGithubPanel(props.context)}
         />
       </Show>
     </>
