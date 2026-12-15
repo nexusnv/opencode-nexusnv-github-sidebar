@@ -4,7 +4,7 @@ import { Show } from "solid-js"
 import type { JSX } from "@opentui/solid"
 import type { IssueView, PullView } from "../shared/types.js"
 import { CI_META, MERGE_LABEL } from "../shared/status.js"
-import { authorLabel, ciColor, formatCount, mergeColor, type GlyphSet, type StatusColors } from "./format.js"
+import { ciColor, issueDetail, mergeColor, pullDetail, type GlyphSet, type StatusColors } from "./format.js"
 import { Marquee } from "./marquee.js"
 import { openWithFeedback, safeExternalUrl, type OpenLinks } from "./open.js"
 
@@ -64,11 +64,6 @@ export function Row(props: {
   )
 }
 
-function pullDetailRest(pull: PullView, viewer: string): string {
-  const author = pull.isMine && viewer ? viewer : pull.author
-  return [`${formatCount(pull.comments)}c`, `${formatCount(pull.reviews)}r`, authorLabel(author)].join(" · ")
-}
-
 export function PullRow(props: {
   readonly context: Context
   readonly pull: PullView
@@ -122,7 +117,7 @@ export function PullRow(props: {
         </text>
         <text fg={theme.text.muted} wrapMode="none" truncate>
           {" · "}
-          {pullDetailRest(props.pull, props.viewer)}
+          {pullDetail(props.pull, props.viewer)}
         </text>
       </box>
     </Row>
@@ -161,26 +156,10 @@ export function IssueRow(props: {
       </box>
       <text fg={theme.text.muted} wrapMode="none" truncate>
         {"  "}
-        {issueDetailRest(props.issue, props.viewer, props.labels)}
+        {issueDetail(props.issue, props.viewer, props.labels)}
       </text>
     </Row>
   )
-}
-
-function issueDetailRest(issue: IssueView, viewer: string, maxLabels: number): string {
-  const labels = issue.labels.slice(0, Math.max(0, maxLabels))
-  const extra = issue.labels.length - labels.length
-  const owner = issue.assignees.some((login) => viewerMatches(login, viewer)) ? "assigned" : authorLabel(issue.author)
-  // Label display is explicitly off; do not leak a hidden-label count.
-  if (maxLabels <= 0) return [`${formatCount(issue.comments)}c`, owner].join(" · ")
-  const parts = [`${formatCount(issue.comments)}c`, ...labels]
-  if (extra > 0) parts.push(`+${extra}`)
-  parts.push(owner)
-  return parts.join(" · ")
-}
-
-function viewerMatches(value: string, viewer: string): boolean {
-  return viewer.length > 0 && value.toLowerCase() === viewer.toLowerCase()
 }
 
 export function SectionHeader(props: {

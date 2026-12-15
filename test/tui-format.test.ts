@@ -99,22 +99,24 @@ describe("section titles", () => {
 })
 
 describe("row details", () => {
+  const now = Date.parse("2026-10-27T12:00:00Z")
+
   test("renders author labels and the ghost fallback", () => {
     expect(authorLabel(" me ")).toBe("@me")
     expect(authorLabel("   ")).toBe("@ghost")
   })
 
-  test("summarizes a pull request", () => {
-    expect(pullDetail(pullView(), "me", unicode)).toBe("✓ pass · ready · 3c · 1r · @me")
-    expect(pullDetail(pullView({ isMine: true, author: "someone" }), "", unicode)).toContain("@someone")
-    expect(pullDetail(pullView({ ci: "none", merge: "draft" }), "me", unicode)).toContain("– no checks · draft")
+  test("summarizes a pull request with trailing age", () => {
+    expect(pullDetail(pullView({ updatedAt: "2026-10-27T11:00:00Z" }), "me", now)).toBe("3c · 1r · @me · 1h")
+    expect(pullDetail(pullView({ isMine: true, author: "someone", updatedAt: "" }), "", now)).toContain("@someone")
+    expect(pullDetail(pullView({ updatedAt: "not-a-date" }), "me", now)).toBe("3c · 1r · @me")
   })
 
-  test("bounds issue labels and flags assignment", () => {
-    const issue = issueView({ labels: ["a", "b", "c"], assignees: ["ME"] })
-    expect(issueDetail(issue, "me", 1)).toBe("2c · a · +2 · assigned")
-    expect(issueDetail(issue, "other", 0)).toBe("2c · @other")
-    expect(issueDetail(issue, "", 5)).toBe("2c · a · b · c · @other")
+  test("bounds issue labels, flags assignment, and appends age", () => {
+    const issue = issueView({ labels: ["a", "b", "c"], assignees: ["ME"], updatedAt: "2026-10-27T11:30:00Z" })
+    expect(issueDetail(issue, "me", 1, now)).toBe("2c · a · +2 · assigned · 30m")
+    expect(issueDetail(issueView({ updatedAt: "" }), "other", 0, now)).toBe("2c · @other")
+    expect(issueDetail(issueView({ labels: ["a", "b", "c"], updatedAt: "" }), "", 5, now)).toBe("2c · a · b · c · @other")
   })
 })
 
