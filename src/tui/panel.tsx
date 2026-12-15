@@ -11,7 +11,16 @@ import type {
   SummaryData,
   SummaryResponse,
 } from "../shared/types.js"
-import { branchLabel, formatCount, glyphSet, linkedKey, rowMarker, sectionTitle, type GlyphSet } from "./format.js"
+import {
+  branchLabel,
+  formatCount,
+  glyphSet,
+  linkedKey,
+  rowMarker,
+  sectionTitle,
+  updatedLabel,
+  type GlyphSet,
+} from "./format.js"
 import { launchItem } from "./launch.js"
 import { openLinksMode, openWithFeedback, type OpenLinks } from "./open.js"
 import { IssueRow, PullRow } from "./row.js"
@@ -442,6 +451,11 @@ function PanelHeader(props: {
     if (props.summary().status === "stale") parts.push("stale")
     const remaining = summaryData?.rateLimit?.remaining
     if (remaining !== undefined && remaining < 200) parts.push(`${formatCount(remaining)} API left`)
+    const fetchedAt = props.summary().fetchedAt
+    if (summaryData && fetchedAt > 0) {
+      const freshness = updatedLabel(fetchedAt)
+      if (freshness) parts.push(freshness)
+    }
     return parts.join(" · ")
   })
 

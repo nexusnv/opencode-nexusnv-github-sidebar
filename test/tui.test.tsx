@@ -252,6 +252,19 @@ describe("Sidebar states", () => {
     }
   })
 
+  test("shows when the snapshot was fetched", async () => {
+    const fake = fakeTui({
+      summary: async () => summaryResponse({ fetchedAt: Date.now() - 6 * 60_000 }),
+    })
+    const app = await renderSidebar(fake)
+    try {
+      const frame = await app.waitForFrame((value) => value.includes("1 PRs · 1 issues · 6m"))
+      expect(frame).toContain("main · 1 PRs · 1 issues · 6m")
+    } finally {
+      await app.dispose()
+    }
+  })
+
   test("forces a refresh when the refresh control is clicked", async () => {
     const fake = fakeTui({ summary: async () => summaryResponse() })
     const app = await renderSidebar(fake)

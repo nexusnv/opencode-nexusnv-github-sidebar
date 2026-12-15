@@ -69,6 +69,19 @@ describe("GithubPanel", () => {
     }
   })
 
+  test("shows snapshot freshness in the panel header", async () => {
+    const fake = fakeTui({
+      summary: async () => summaryResponse({ fetchedAt: Date.now() - 2 * 60_000 }),
+    })
+    const app = await renderPanel(fake)
+    try {
+      const frame = await app.waitForFrame((value) => value.includes("updated 2m ago"))
+      expect(frame).toContain("main · updated 2m ago")
+    } finally {
+      await app.dispose()
+    }
+  })
+
   test("navigates rows, filters by mine, and launches the selected item", async () => {
     const fake = fakeTui({
       summary: async () =>

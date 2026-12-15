@@ -57,7 +57,8 @@ export function updatedLabel(epochMs: number, now: number = Date.now()): string
 
 ### 3. Freshness cue (`src/tui/sidebar.tsx`, `src/tui/panel.tsx`)
 
-- In the sidebar `Header` subline memo and the `PanelHeader` subline memo, append `updatedLabel(props.summary().fetchedAt)` when data is present and `fetchedAt > 0`.
+- In the sidebar `Header` subline memo, append the compact `timeAgo(props.summary().fetchedAt)` token when data is present and `fetchedAt > 0` — the ~36-cell sidebar cannot afford the verbose label without truncating totals.
+- In the wide `PanelHeader` subline memo, append `updatedLabel(props.summary().fetchedAt)` under the same guard.
 - Keep the existing `"stale"` part; the combined output reads `stale · updated 6m ago`.
 - No change to `SummaryResponse` or its validator.
 
