@@ -12,24 +12,25 @@
 
 ## File structure
 
-| File | Responsibility |
-|---|---|
-| `src/tui/format.ts` | Pure time formatters and the single source of truth for row detail strings |
-| `src/tui/row.tsx` | Shared `PullRow`/`IssueRow`/`MoreRow` presentation; no duplicated formatting logic |
-| `src/tui/marquee.tsx` | Marquee rendering with a testable pure window helper and `scroll` opt-out |
-| `src/tui/sidebar.tsx` | Sidebar header freshness line; clickable more-count rows |
-| `src/tui/panel.tsx` | Panel header freshness line; disables title scrolling for wide rows |
-| `test/tui-format.test.ts` | Formatter unit tests |
-| `test/marquee.test.ts` | Pure marquee window unit tests |
-| `test/tui.test.tsx` | Sidebar render/click tests |
-| `test/tui-panel.test.tsx` | Panel render tests |
-| `docs/sidebar.png`, `docs/panel.png` | Captures of the current UI (environment permitting) |
+| File                                 | Responsibility                                                                     |
+| ------------------------------------ | ---------------------------------------------------------------------------------- |
+| `src/tui/format.ts`                  | Pure time formatters and the single source of truth for row detail strings         |
+| `src/tui/row.tsx`                    | Shared `PullRow`/`IssueRow`/`MoreRow` presentation; no duplicated formatting logic |
+| `src/tui/marquee.tsx`                | Marquee rendering with a testable pure window helper and `scroll` opt-out          |
+| `src/tui/sidebar.tsx`                | Sidebar header freshness line; clickable more-count rows                           |
+| `src/tui/panel.tsx`                  | Panel header freshness line; disables title scrolling for wide rows                |
+| `test/tui-format.test.ts`            | Formatter unit tests                                                               |
+| `test/marquee.test.ts`               | Pure marquee window unit tests                                                     |
+| `test/tui.test.tsx`                  | Sidebar render/click tests                                                         |
+| `test/tui-panel.test.tsx`            | Panel render tests                                                                 |
+| `docs/sidebar.png`, `docs/panel.png` | Captures of the current UI (environment permitting)                                |
 
 ---
 
 ### Task 1: Pure relative-time formatters
 
 **Files:**
+
 - Modify: `src/tui/format.ts` (add three exports after `formatCount`, around line 137)
 - Test: `test/tui-format.test.ts`
 
@@ -128,6 +129,7 @@ git commit -m "feat(tui): add relative-time formatters"
 ### Task 2: Consolidate row detail formatting and append age
 
 **Files:**
+
 - Modify: `src/tui/format.ts` (replace `authorLabel` through `issueDetail`, lines 156–186)
 - Modify: `src/tui/row.tsx` (imports, `PullRow`, `IssueRow`, delete three local helpers)
 - Test: `test/tui-format.test.ts`
@@ -223,25 +225,33 @@ import { ciColor, issueDetail, mergeColor, pullDetail, type GlyphSet, type Statu
 Delete the local `pullDetailRest` function (lines 67–70), and replace its call in `PullRow`:
 
 ```tsx
-          {pullDetailRest(props.pull, props.viewer)}
+{
+  pullDetailRest(props.pull, props.viewer)
+}
 ```
 
 with:
 
 ```tsx
-          {pullDetail(props.pull, props.viewer)}
+{
+  pullDetail(props.pull, props.viewer)
+}
 ```
 
 Delete the local `issueDetailRest` and `viewerMatches` functions (lines 170–184), and replace the call in `IssueRow`:
 
 ```tsx
-        {issueDetailRest(props.issue, props.viewer, props.labels)}
+{
+  issueDetailRest(props.issue, props.viewer, props.labels)
+}
 ```
 
 with:
 
 ```tsx
-        {issueDetail(props.issue, props.viewer, props.labels)}
+{
+  issueDetail(props.issue, props.viewer, props.labels)
+}
 ```
 
 - [ ] **Step 5: Run tests and typecheck**
@@ -261,6 +271,7 @@ git commit -m "feat(tui): show item age and share row detail formatting"
 ### Task 3: Snapshot freshness in sidebar and panel headers
 
 **Files:**
+
 - Modify: `src/tui/sidebar.tsx` (import list and `Header.subline`)
 - Modify: `src/tui/panel.tsx` (import list and `PanelHeader.subline`)
 - Test: `test/tui.test.tsx`, `test/tui-panel.test.tsx`
@@ -270,18 +281,18 @@ git commit -m "feat(tui): show item age and share row detail formatting"
 Append inside the `describe("Sidebar states")` block in `test/tui.test.tsx`:
 
 ```ts
-  test("shows when the snapshot was fetched", async () => {
-    const fake = fakeTui({
-      summary: async () => summaryResponse({ fetchedAt: Date.now() - 6 * 60_000 }),
-    })
-    const app = await renderSidebar(fake)
-    try {
-      const frame = await app.waitForFrame((value) => value.includes("updated 6m ago"))
-      expect(frame).toContain("main · 1 PRs · 1 issues · updated 6m ago")
-    } finally {
-      await app.dispose()
-    }
+test("shows when the snapshot was fetched", async () => {
+  const fake = fakeTui({
+    summary: async () => summaryResponse({ fetchedAt: Date.now() - 6 * 60_000 }),
   })
+  const app = await renderSidebar(fake)
+  try {
+    const frame = await app.waitForFrame((value) => value.includes("updated 6m ago"))
+    expect(frame).toContain("main · 1 PRs · 1 issues · updated 6m ago")
+  } finally {
+    await app.dispose()
+  }
+})
 ```
 
 - [ ] **Step 2: Write the failing panel test**
@@ -289,18 +300,18 @@ Append inside the `describe("Sidebar states")` block in `test/tui.test.tsx`:
 Append inside `describe("GithubPanel")` in `test/tui-panel.test.tsx`:
 
 ```ts
-  test("shows snapshot freshness in the panel header", async () => {
-    const fake = fakeTui({
-      summary: async () => summaryResponse({ fetchedAt: Date.now() - 2 * 60_000 }),
-    })
-    const app = await renderPanel(fake)
-    try {
-      const frame = await app.waitForFrame((value) => value.includes("updated 2m ago"))
-      expect(frame).toContain("main · updated 2m ago")
-    } finally {
-      await app.dispose()
-    }
+test("shows snapshot freshness in the panel header", async () => {
+  const fake = fakeTui({
+    summary: async () => summaryResponse({ fetchedAt: Date.now() - 2 * 60_000 }),
   })
+  const app = await renderPanel(fake)
+  try {
+    const frame = await app.waitForFrame((value) => value.includes("updated 2m ago"))
+    expect(frame).toContain("main · updated 2m ago")
+  } finally {
+    await app.dispose()
+  }
+})
 ```
 
 - [ ] **Step 3: Run the tests to verify they fail**
@@ -313,20 +324,20 @@ Expected: FAIL — neither frame contains `updated ... ago`.
 In `src/tui/sidebar.tsx`, add `updatedLabel` to the import from `./format.js`, then change the end of the `subline` memo:
 
 ```ts
-    if (remaining !== undefined && remaining < 200) parts.push(`${formatCount(remaining)} API left`)
-    return parts.join(" · ")
+if (remaining !== undefined && remaining < 200) parts.push(`${formatCount(remaining)} API left`)
+return parts.join(" · ")
 ```
 
 to:
 
 ```ts
-    if (remaining !== undefined && remaining < 200) parts.push(`${formatCount(remaining)} API left`)
-    const fetchedAt = props.summary().fetchedAt
-    if (summaryData && fetchedAt > 0) {
-      const freshness = updatedLabel(fetchedAt)
-      if (freshness) parts.push(freshness)
-    }
-    return parts.join(" · ")
+if (remaining !== undefined && remaining < 200) parts.push(`${formatCount(remaining)} API left`)
+const fetchedAt = props.summary().fetchedAt
+if (summaryData && fetchedAt > 0) {
+  const freshness = updatedLabel(fetchedAt)
+  if (freshness) parts.push(freshness)
+}
+return parts.join(" · ")
 ```
 
 - [ ] **Step 5: Add the freshness cue to the panel header**
@@ -334,20 +345,20 @@ to:
 In `src/tui/panel.tsx`, add `updatedLabel` to the import from `./format.js`, then change the end of the `PanelHeader` `subline` memo:
 
 ```ts
-    if (remaining !== undefined && remaining < 200) parts.push(`${formatCount(remaining)} API left`)
-    return parts.join(" · ")
+if (remaining !== undefined && remaining < 200) parts.push(`${formatCount(remaining)} API left`)
+return parts.join(" · ")
 ```
 
 to:
 
 ```ts
-    if (remaining !== undefined && remaining < 200) parts.push(`${formatCount(remaining)} API left`)
-    const fetchedAt = props.summary().fetchedAt
-    if (summaryData && fetchedAt > 0) {
-      const freshness = updatedLabel(fetchedAt)
-      if (freshness) parts.push(freshness)
-    }
-    return parts.join(" · ")
+if (remaining !== undefined && remaining < 200) parts.push(`${formatCount(remaining)} API left`)
+const fetchedAt = props.summary().fetchedAt
+if (summaryData && fetchedAt > 0) {
+  const freshness = updatedLabel(fetchedAt)
+  if (freshness) parts.push(freshness)
+}
+return parts.join(" · ")
 ```
 
 (The `summaryData` local already exists in that memo.)
@@ -369,6 +380,7 @@ git commit -m "feat(tui): show snapshot freshness in sidebar and panel"
 ### Task 4: Make "+N more" open the full-list panel
 
 **Files:**
+
 - Modify: `src/tui/row.tsx` (`MoreRow`)
 - Modify: `src/tui/sidebar.tsx` (`PullRows`, `IssueRows`)
 - Test: `test/tui.test.tsx`
@@ -378,28 +390,28 @@ git commit -m "feat(tui): show snapshot freshness in sidebar and panel"
 Append inside `describe("Sidebar states")` in `test/tui.test.tsx`:
 
 ```ts
-  test("opens the full-list panel from the more-count row", async () => {
-    const fake = fakeTui({
-      summary: async () =>
-        summaryResponse({
-          data: summaryData({
-            pulls: [pullView({ number: 7 })],
-            issues: [],
-            totals: { pulls: 12, issues: 0 },
-          }),
+test("opens the full-list panel from the more-count row", async () => {
+  const fake = fakeTui({
+    summary: async () =>
+      summaryResponse({
+        data: summaryData({
+          pulls: [pullView({ number: 7 })],
+          issues: [],
+          totals: { pulls: 12, issues: 0 },
         }),
-    })
-    const app = await renderSidebar(fake)
-    try {
-      const frame = await app.waitForFrame((value) => value.includes("+ 11 more"))
-      const line = frame.split("\n").findIndex((row) => row.includes("+ 11 more"))
-      await app.mockMouse.click(4, line)
-      await app.waitFor(() => fake.calls.panelOpen.length === 1)
-      expect(fake.calls.panelOpen[0]).toEqual({ name: "github", options: undefined })
-    } finally {
-      await app.dispose()
-    }
+      }),
   })
+  const app = await renderSidebar(fake)
+  try {
+    const frame = await app.waitForFrame((value) => value.includes("+ 11 more"))
+    const line = frame.split("\n").findIndex((row) => row.includes("+ 11 more"))
+    await app.mockMouse.click(4, line)
+    await app.waitFor(() => fake.calls.panelOpen.length === 1)
+    expect(fake.calls.panelOpen[0]).toEqual({ name: "github", options: undefined })
+  } finally {
+    await app.dispose()
+  }
+})
 ```
 
 - [ ] **Step 2: Run the test to verify it fails**
@@ -440,21 +452,21 @@ In both `PullRows` and `IssueRows` in `src/tui/sidebar.tsx`, add the `onActivate
 For pulls:
 
 ```tsx
-        <MoreRow
-          context={props.context}
-          label={`+ ${formatCount(moreCount(props.data.totals.pulls, props.data.pulls.length))} more`}
-          onActivate={() => openGithubPanel(props.context)}
-        />
+<MoreRow
+  context={props.context}
+  label={`+ ${formatCount(moreCount(props.data.totals.pulls, props.data.pulls.length))} more`}
+  onActivate={() => openGithubPanel(props.context)}
+/>
 ```
 
 For issues:
 
 ```tsx
-        <MoreRow
-          context={props.context}
-          label={`+ ${formatCount(moreCount(props.data.totals.issues, props.data.issues.length))} more`}
-          onActivate={() => openGithubPanel(props.context)}
-        />
+<MoreRow
+  context={props.context}
+  label={`+ ${formatCount(moreCount(props.data.totals.issues, props.data.issues.length))} more`}
+  onActivate={() => openGithubPanel(props.context)}
+/>
 ```
 
 `openGithubPanel` is already imported from `./panel.js` at the top of `sidebar.tsx`.
@@ -476,6 +488,7 @@ git commit -m "feat(tui): open the panel from the more-count row"
 ### Task 5: Disable marquee scrolling in the wide panel
 
 **Files:**
+
 - Modify: `src/tui/marquee.tsx` (pure helper, `scroll` prop, `Show` branches)
 - Modify: `src/tui/row.tsx` (`scrollTitle` prop, forwarded twice)
 - Modify: `src/tui/panel.tsx` (`scrollTitle={false}` at both row call sites)
@@ -510,20 +523,20 @@ describe("marqueeWindow", () => {
 Append inside `describe("GithubPanel")` in `test/tui-panel.test.tsx`:
 
 ```ts
-  test("renders long panel titles in full instead of scrolling them", async () => {
-    const title = "x".repeat(80)
-    const fake = fakeTui({
-      summary: async () =>
-        summaryResponse({ data: summaryData({ pulls: [pullView({ number: 7, title })], issues: [] }) }),
-    })
-    const app = await renderPanel(fake)
-    try {
-      const frame = await app.waitForFrame((value) => value.includes("GitHub"))
-      expect(frame).toContain(`#7 ${title}`)
-    } finally {
-      await app.dispose()
-    }
+test("renders long panel titles in full instead of scrolling them", async () => {
+  const title = "x".repeat(80)
+  const fake = fakeTui({
+    summary: async () =>
+      summaryResponse({ data: summaryData({ pulls: [pullView({ number: 7, title })], issues: [] }) }),
   })
+  const app = await renderPanel(fake)
+  try {
+    const frame = await app.waitForFrame((value) => value.includes("GitHub"))
+    expect(frame).toContain(`#7 ${title}`)
+  } finally {
+    await app.dispose()
+  }
+})
 ```
 
 - [ ] **Step 3: Run the tests to verify they fail**
@@ -616,17 +629,13 @@ In `src/tui/row.tsx`, add to both `PullRow` and `IssueRow` prop interfaces:
 and change both `<Marquee>` elements from:
 
 ```tsx
-          <Marquee text={`#${props.pull.number} ${props.pull.title}`} fg={theme.hue.accent[500]} />
+<Marquee text={`#${props.pull.number} ${props.pull.title}`} fg={theme.hue.accent[500]} />
 ```
 
 to:
 
 ```tsx
-          <Marquee
-            text={`#${props.pull.number} ${props.pull.title}`}
-            fg={theme.hue.accent[500]}
-            scroll={props.scrollTitle}
-          />
+<Marquee text={`#${props.pull.number} ${props.pull.title}`} fg={theme.hue.accent[500]} scroll={props.scrollTitle} />
 ```
 
 and equivalently for the issue row (`props.issue.number`, `props.issue.title`).
@@ -656,6 +665,7 @@ git commit -m "fix(tui): stop panel titles from shrinking on hover"
 ### Task 6: Screenshots and final verification
 
 **Files:**
+
 - Docs: `docs/sidebar.png`, `docs/panel.png` (conditional)
 
 - [ ] **Step 1: Check whether a real host is available**
@@ -669,8 +679,9 @@ Expected: either `HOST_READY` or `HOST_UNAVAILABLE`. This environment may not ha
 - [ ] **Step 2: Regenerate the captures when `HOST_READY`**
 
 In a repository with open PRs and issues, start OpenCode with this plugin loaded, open a root session, and capture:
-  - `docs/sidebar.png` — the GitHub sidebar section with the current UI (no section rules, `▼`/`▶` chevrons, accent-colored titles, colored CI/merge detail, no empty section).
-  - `docs/panel.png` — the panel opened with `ctrl+shift+g`, showing full titles and the `mine [all] ↻ ✕` header.
+
+- `docs/sidebar.png` — the GitHub sidebar section with the current UI (no section rules, `▼`/`▶` chevrons, accent-colored titles, colored CI/merge detail, no empty section).
+- `docs/panel.png` — the panel opened with `ctrl+shift+g`, showing full titles and the `mine [all] ↻ ✕` header.
 
 Verify both files are PNGs:
 
