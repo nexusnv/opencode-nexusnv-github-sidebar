@@ -92,6 +92,10 @@ describe("GithubPanel", () => {
     try {
       const frame = await app.waitForFrame((value) => value.includes("GitHub"))
       expect(frame).toContain(`#7 ${title}`)
+      const line = frame.split("\n").findIndex((row) => row.includes(`#7 ${title}`))
+      await app.mockMouse.moveTo(4, line)
+      await app.renderOnce()
+      expect(app.captureCharFrame()).toContain(`#7 ${title}`)
     } finally {
       await app.dispose()
     }

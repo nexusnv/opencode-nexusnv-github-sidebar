@@ -94,7 +94,7 @@ export function timeAgo(epochMs: number, now: number = Date.now()): string {
   if (!Number.isFinite(epochMs) || epochMs < 0) return ""
   const delta = Math.max(0, now - epochMs)
   if (delta < 45_000) return "now"
-  if (delta < 3_600_000) return `${Math.floor(delta / 60_000)}m`
+  if (delta < 3_600_000) return `${Math.max(1, Math.floor(delta / 60_000))}m`
   if (delta < 86_400_000) return `${Math.floor(delta / 3_600_000)}h`
   if (delta < 2_592_000_000) return `${Math.floor(delta / 86_400_000)}d`
   return ">30d"

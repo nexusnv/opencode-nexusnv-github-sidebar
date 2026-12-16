@@ -639,6 +639,7 @@ function PanelSections(props: {
                     glyphs={props.glyphs}
                     mode={props.mode}
                     marker={marker()}
+                    scrollTitle={false}
                     onActivate={activate}
                   />
                 )}
