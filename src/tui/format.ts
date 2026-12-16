@@ -1,5 +1,5 @@
 import type { RGBA } from "@opentui/core"
-import { CI_META, MERGE_LABEL } from "../shared/status.js"
+import { CI_META } from "../shared/status.js"
 import type { Ci, Glyphs, IssueView, LaunchKind, Merge, PullView, SectionName, SummaryStatus } from "../shared/types.js"
 
 export interface GlyphSet {
@@ -136,6 +136,28 @@ export function formatCount(value: number): string {
   return Math.trunc(value).toLocaleString("en-US")
 }
 
+/** Compact relative age for a timestamp already on the RPC wire. */
+export function timeAgo(epochMs: number, now: number = Date.now()): string {
+  if (!Number.isFinite(epochMs) || epochMs < 0) return ""
+  const delta = Math.max(0, now - epochMs)
+  if (delta < 45_000) return "now"
+  if (delta < 3_600_000) return `${Math.max(1, Math.floor(delta / 60_000))}m`
+  if (delta < 86_400_000) return `${Math.floor(delta / 3_600_000)}h`
+  if (delta < 2_592_000_000) return `${Math.floor(delta / 86_400_000)}d`
+  return ">30d"
+}
+
+export function relativeAge(iso: string, now: number = Date.now()): string {
+  const parsed = Date.parse(iso)
+  return Number.isNaN(parsed) ? "" : timeAgo(parsed, now)
+}
+
+export function updatedLabel(epochMs: number, now: number = Date.now()): string {
+  const age = timeAgo(epochMs, now)
+  if (!age) return ""
+  return age === "now" ? "updated just now" : `updated ${age} ago`
+}
+
 export function moreCount(total: number, shown: number): number {
   if (!Number.isFinite(total) || !Number.isFinite(shown)) return 0
   return Math.max(0, Math.trunc(total) - Math.trunc(shown))
@@ -162,27 +184,30 @@ function viewerMatches(value: string, viewer: string): boolean {
   return viewer.length > 0 && value.toLowerCase() === viewer.toLowerCase()
 }
 
-export function pullDetail(pull: PullView, viewer: string, glyphs: GlyphSet): string {
-  const author = pull.isMine && viewer ? viewer : pull.author
-  return [
-    `${glyphs.ci[pull.ci]} ${CI_META[pull.ci].label}`,
-    MERGE_LABEL[pull.merge],
-    `${formatCount(pull.comments)}c`,
-    `${formatCount(pull.reviews)}r`,
-    authorLabel(author),
-  ].join(" · ")
+function appendAge(parts: string[], age: string): string {
+  if (age) parts.push(age)
+  return parts.join(" · ")
 }
 
-export function issueDetail(issue: IssueView, viewer: string, maxLabels: number): string {
+/** Compact second-line detail for a pull row; age is last so it truncates first. */
+export function pullDetail(pull: PullView, viewer: string, now: number = Date.now()): string {
+  const author = pull.isMine && viewer ? viewer : pull.author
+  return appendAge(
+    [`${formatCount(pull.comments)}c`, `${formatCount(pull.reviews)}r`, authorLabel(author)],
+    relativeAge(pull.updatedAt, now),
+  )
+}
+
+/** Compact second-line detail for an issue row; age is last so it truncates first. */
+export function issueDetail(issue: IssueView, viewer: string, maxLabels: number, now: number = Date.now()): string {
   const labels = issue.labels.slice(0, Math.max(0, maxLabels))
   const extra = issue.labels.length - labels.length
   const owner = issue.assignees.some((login) => viewerMatches(login, viewer)) ? "assigned" : authorLabel(issue.author)
-  // Label display is explicitly off; do not leak a hidden-label count.
-  if (maxLabels <= 0) return [`${formatCount(issue.comments)}c`, owner].join(" · ")
+  if (maxLabels <= 0) return appendAge([`${formatCount(issue.comments)}c`, owner], relativeAge(issue.updatedAt, now))
   const parts = [`${formatCount(issue.comments)}c`, ...labels]
   if (extra > 0) parts.push(`+${extra}`)
   parts.push(owner)
-  return parts.join(" · ")
+  return appendAge(parts, relativeAge(issue.updatedAt, now))
 }
 
 export function issueStatusText(options: {

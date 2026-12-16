@@ -69,6 +69,38 @@ describe("GithubPanel", () => {
     }
   })
 
+  test("shows snapshot freshness in the panel header", async () => {
+    const fake = fakeTui({
+      summary: async () => summaryResponse({ fetchedAt: Date.now() - 2 * 60_000 }),
+    })
+    const app = await renderPanel(fake)
+    try {
+      const frame = await app.waitForFrame((value) => value.includes("updated 2m ago"))
+      expect(frame).toContain("main · updated 2m ago")
+    } finally {
+      await app.dispose()
+    }
+  })
+
+  test("renders long panel titles in full instead of scrolling them", async () => {
+    const title = "x".repeat(80)
+    const fake = fakeTui({
+      summary: async () =>
+        summaryResponse({ data: summaryData({ pulls: [pullView({ number: 7, title })], issues: [] }) }),
+    })
+    const app = await renderPanel(fake)
+    try {
+      const frame = await app.waitForFrame((value) => value.includes("GitHub"))
+      expect(frame).toContain(`#7 ${title}`)
+      const line = frame.split("\n").findIndex((row) => row.includes(`#7 ${title}`))
+      await app.mockMouse.moveTo(4, line)
+      await app.renderOnce()
+      expect(app.captureCharFrame()).toContain(`#7 ${title}`)
+    } finally {
+      await app.dispose()
+    }
+  })
+
   test("navigates rows, filters by mine, and launches the selected item", async () => {
     const fake = fakeTui({
       summary: async () =>

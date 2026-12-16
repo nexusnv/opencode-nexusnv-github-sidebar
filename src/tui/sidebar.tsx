@@ -11,6 +11,7 @@ import {
   moreCount,
   rowMarker,
   sectionTitle,
+  timeAgo,
   type GlyphSet,
 } from "./format.js"
 import { launchItem } from "./launch.js"
@@ -169,6 +170,12 @@ function Header(props: {
     if (props.summary().status === "stale") parts.push("stale")
     const remaining = summaryData?.rateLimit?.remaining
     if (remaining !== undefined && remaining < 200) parts.push(`${formatCount(remaining)} API left`)
+    const fetchedAt = props.summary().fetchedAt
+    if (summaryData && fetchedAt > 0) {
+      // The sidebar is only ~36 cells wide; a compact age leaves room for totals.
+      const age = timeAgo(fetchedAt)
+      if (age) parts.push(age)
+    }
     return parts.join(" · ")
   })
 
@@ -351,6 +358,7 @@ function PullRows(props: {
         <MoreRow
           context={props.context}
           label={`+ ${formatCount(moreCount(props.data.totals.pulls, props.data.pulls.length))} more`}
+          onActivate={() => openGithubPanel(props.context)}
         />
       </Show>
     </>
@@ -403,6 +411,7 @@ function IssueRows(props: {
         <MoreRow
           context={props.context}
           label={`+ ${formatCount(moreCount(props.data.totals.issues, props.data.issues.length))} more`}
+          onActivate={() => openGithubPanel(props.context)}
         />
       </Show>
     </>
